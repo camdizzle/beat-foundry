@@ -1,0 +1,41 @@
+name: Build and test
+# Builds the Windows installer and the macOS disk image, and runs the full test
+# suite and the packaged self-test on a real Windows machine and a real Mac.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Inno Setup
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Test, build, self-test, make installer
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeatFoundry-Windows-Installer
+          path: dist/BeatFoundry-Setup-*.exe
+          if-no-files-found: error
+  macos:
+    runs-on: macos-latest        # Apple Silicon
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Test, build, self-test, make disk image
+        run: QT_QPA_PLATFORM=offscreen bash packaging/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BeatFoundry-macOS-AppleSilicon
+          path: dist/BeatFoundry-*.dmg
+          if-no-files-found: error

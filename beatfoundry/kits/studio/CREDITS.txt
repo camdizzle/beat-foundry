@@ -1,0 +1,9 @@
+Foundry Studio kit
+
+Recorded drum samples from Virtuosity Drums (CC0 1.0 Universal, public domain):
+https://github.com/sfzinstruments/virtuosity_drums
+Performed by Austin McMahon at Virtuosity Musical Instruments, Boston.
+Recorded by Versilian Studios and Karoryfer Samples.
+
+Mixed to mono, trimmed and converted by tools/build_studio_kit.py. The middle tom is the low tom
+tuned up four semitones.
