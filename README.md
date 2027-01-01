@@ -20,7 +20,15 @@ no account, no subscription, no network access.
 | Projects | Save and reopen `.bfproj` files |
 | Themes | Midnight Blue (default: light-blue waveform on dark blue), Ember, Graphite and Violet Dusk, switched from the Theme list in the bottom-right corner and remembered between sessions |
 
-## Install
+## Download
+
+- **Windows 10/11:** [BeatFoundry-Setup.exe](https://github.com/camdizzle/beat-foundry/releases/latest/download/BeatFoundry-Setup.exe)
+- **macOS (Apple Silicon):** [BeatFoundry-macOS.dmg](https://github.com/camdizzle/beat-foundry/releases/latest/download/BeatFoundry-macOS.dmg)
+
+These are unsigned builds, so Windows SmartScreen ("More info" > "Run anyway") and macOS Gatekeeper
+(right-click > Open) will ask you to confirm the first time.
+
+## Install from source
 
 ### Option A: build the installer (recommended)
 

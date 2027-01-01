@@ -1,9 +1,12 @@
 name: Build and test
 # Builds the Windows installer and the macOS disk image, and runs the full test
 # suite and the packaged self-test on a real Windows machine and a real Mac.
+# Runs when a version tag (v1.5.0, v1.6.0 ...) is pushed, and then publishes both
+# installers as a GitHub Release. The newest installers are always at:
+#   https://github.com/camdizzle/beat-foundry/releases/latest/download/BeatFoundry-Setup.exe
+#   https://github.com/camdizzle/beat-foundry/releases/latest/download/BeatFoundry-macOS.dmg
 on:
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 jobs:
@@ -39,3 +42,25 @@ jobs:
           name: BeatFoundry-macOS-AppleSilicon
           path: dist/BeatFoundry-*.dmg
           if-no-files-found: error
+  release:
+    needs: [windows, macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          exe=$(ls out/BeatFoundry-Windows-Installer/*.exe | head -1)
+          dmg=$(ls out/BeatFoundry-macOS-AppleSilicon/*.dmg | head -1)
+          # fixed names so the "latest" download links never change between versions
+          cp "$exe" BeatFoundry-Setup.exe
+          cp "$dmg" BeatFoundry-macOS.dmg
+          gh release create "$GITHUB_REF_NAME" BeatFoundry-Setup.exe BeatFoundry-macOS.dmg "$exe" "$dmg" \
+            --repo "$GITHUB_REPOSITORY" --title "Beat Foundry ${GITHUB_REF_NAME#v}" --latest \
+            --notes "Windows: download BeatFoundry-Setup.exe and run it. Mac (Apple Silicon): download BeatFoundry-macOS.dmg, open it and drag Beat Foundry to Applications; the first launch needs right-click > Open. Both are unsigned test builds, so Windows and macOS will ask you to confirm."
